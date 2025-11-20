@@ -19,7 +19,7 @@ Menus:
     Right-click selected items on the Desktop -> Copy... -> Name to Clipboard
     Right-click selected items in the Media Hub -> Copy... -> Name to Clipboard
     Right-click selected items in the Media Panel -> Copy... -> Name to Clipboard
-    Right-click selected items in a Timeline -> Copy... -> Name to Clipboard
+    Right-click selected items in the Timeline -> Copy... -> Name to Clipboard
 
 To Install:
 
