@@ -2,13 +2,13 @@
 Script Name: Copy Name to Clipboard
 Written by: Kieran Hanrahan
 
-Script Version: 3.1.0
+Script Version: 3.2.0
 Flame Version: 2025
 
 URL: http://www.github.com/khanrahan/copy-name-to-clipboard
 
 Creation Date: 10.12.23
-Update Date: 04.08.25
+Update Date: 11.19.25
 
 Description:
 
@@ -39,7 +39,7 @@ import flame
 from PySide6 import QtWidgets
 
 TITLE = 'Copy Name to Clipboard'
-VERSION_INFO = (3, 1, 0)
+VERSION_INFO = (3, 2, 0)
 VERSION = '.'.join([str(num) for num in VERSION_INFO])
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
