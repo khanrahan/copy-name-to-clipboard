@@ -41,7 +41,7 @@ For specific users, copy `copy_name_to_clipboard.py` to `/opt/Autodesk/user/<use
 - Right-click selected items on the Desktop `->` Copy... `->` Name to Clipboard
 - Right-click selected items in the MediaHub `->` Copy... `->` Name to Clipboard
 - Right-click selected items in the Media Panel `->` Copy... `->` Name to Clipboard
-- Right-click selected items in a Timeline `->` Copy... `->` Name to Clipboard
+- Right-click selected items in the Timeline `->` Copy... `->` Name to Clipboard
 
 ## Acknowledgements
 Many thanks to [pyflame.com](http://www.pyflame.com)
