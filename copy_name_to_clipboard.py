@@ -101,7 +101,9 @@ def copy_names_mediahub(selection):
     results = []
 
     for item in selection:
-        results.append(os.path.basename(os.path.normpath(item.path)))
+        name = os.path.basename(os.path.normpath(item.path))
+        if name not in results:
+            results.append(name)
 
     copy_to_clipboard('\n'.join(results))
     message(f'Sent {len(results)} name{plural_s(results)} to the clipboard.')
@@ -115,7 +117,9 @@ def copy_names_media_panel(selection):
     results = []
 
     for item in selection:
-        results.append(item.name.get_value())
+        name = item.name.get_value()
+        if name not in results:
+            results.append(name)
 
     copy_to_clipboard('\n'.join(results))
     message(f'Sent {len(results)} name{plural_s(results)} to the clipboard.')
@@ -130,7 +134,9 @@ def copy_names_timeline(selection):
 
     for item in selection:
         if not isinstance(item, flame.PyTransition):
-            results.append(item.name.get_value())
+            name = item.name.get_value()
+            if name not in results:
+                results.append(name)
 
     copy_to_clipboard('\n'.join(results))
     message(f'Sent {len(results)} name{plural_s(results)} to the clipboard.')
