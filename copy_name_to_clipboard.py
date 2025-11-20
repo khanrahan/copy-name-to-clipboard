@@ -174,7 +174,7 @@ def get_mediahub_files_custom_ui_actions():
              'actions': [{'name': 'Name to Clipboard',
                           'isVisible': scope_mediahub_objects,
                           'execute': copy_names_mediahub,
-                          'minimumVersion': '2025'}]
+                          'minimumVersion': '2025.0.0.0'}]
             }]
 
 
@@ -184,7 +184,7 @@ def get_media_panel_custom_ui_actions():
              'actions': [{'name': 'Name to Clipboard',
                           'isVisible': scope_media_panel_objects,
                           'execute': copy_names_media_panel,
-                          'minimumVersion': '2025'}]
+                          'minimumVersion': '2025.0.0.0'}]
             }]
 
 
@@ -194,5 +194,5 @@ def get_timeline_custom_ui_actions():
              'actions': [{'name': 'Name to Clipboard',
                           'isVisible': scope_timeline_objects,
                           'execute': copy_names_timeline,
-                          'minimumVersion': '2025'}]
+                          'minimumVersion': '2025.0.0.0'}]
            }]
