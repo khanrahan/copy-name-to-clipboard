@@ -198,9 +198,13 @@ def scope_selection_timeline(selection: list[Any]) -> bool:
     PyTransitions are included to allow artists to range select segments using
     shift + click.  Shift + click selections will include PyTransitions.  This
     is more convenient than ctrl + click multiple selections to exclude
-    PyTransitions.
+    PyTransitions.  At least one other object must be selected, because
+    PyTransitions themselves are not copied.
     """
-    return all(isinstance(item, TIMELINE_OBJECTS) for item in selection)
+    return (
+        all(isinstance(item, TIMELINE_OBJECTS) for item in selection)
+        and not all(isinstance(item, flame.PyTransition) for item in selection)
+    )
 
 
 def get_mediahub_files_custom_ui_actions() -> list[dict[str, Any]]:
