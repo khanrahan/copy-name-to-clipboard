@@ -40,41 +40,39 @@ from PySide6 import QtWidgets
 
 TITLE = 'Copy Name to Clipboard'
 VERSION_INFO = (3, 2, 0)
-VERSION = '.'.join([str(num) for num in VERSION_INFO])
+VERSION = '.'.join(str(num) for num in VERSION_INFO)
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
-MEDIAHUB_OBJECTS = (
-        flame.PyMediaHubFilesEntry,
-        flame.PyMediaHubFilesFolder,
+MEDIA_HUB_OBJECTS = (
+    flame.PyMediaHubFilesEntry,
+    flame.PyMediaHubFilesFolder,
 )
 
 MEDIA_PANEL_OBJECTS = (
-        flame.PyClip,
-        flame.PySequence,
-        flame.PyDesktop,
-        flame.PyFolder,
-        flame.PyLibrary,
-        flame.PyReel,
-        flame.PyReelGroup,
-        flame.PyWorkspace,
+    flame.PyClip,
+    flame.PyDesktop,
+    flame.PyFolder,
+    flame.PyLibrary,
+    flame.PyReel,
+    flame.PyReelGroup,
+    flame.PyWorkspace,
 )
 
 TIMELINE_OBJECTS = (
-        flame.PyClip,
-        flame.PySegment,
-        flame.PyTransition,
+    flame.PyClip,
+    flame.PySegment,
+    flame.PyTransition,
 )
 
 
-def message(string):
+def _message(string):
     """Print message to shell window and append global MESSAGE_PREFIX."""
     print(' '.join([MESSAGE_PREFIX, string]))
 
 
 def copy_to_clipboard(text):
     """Self explanitory.  Only takes a string."""
-    qt_app_instance = QtWidgets.QApplication.instance()
-    qt_app_instance.clipboard().setText(text)
+    QtWidgets.QApplication.clipboard().setText(text)
 
 
 def plural_s(item):
@@ -85,11 +83,11 @@ def plural_s(item):
 
     https://stackoverflow.com/questions/21872366/plural-string-formatting
     """
-    return f'{"s"[:len(item) ^ 1]}'
+    return '' if len(item) == 1 else 's'
 
 
-def get_names_mediahub(selection):
-    """Get the name of each selected MediaHub item."""
+def get_names_media_hub(selection):
+    """Get the name of each selected Media Hub item."""
     return [os.path.basename(os.path.normpath(item.path)) for item in selection]
 
 
@@ -107,63 +105,58 @@ def get_names_timeline(selection):
     ]
 
 
-def copy_names(selection, get_names):
+def _copy_names(selection, get_names):
     """Copy the names of the selection to the clipboard, each name only once."""
-    message(TITLE_VERSION)
-    message(f'Script called from {__file__}')
+    _message(TITLE_VERSION)
+    _message(f'Script called from {__file__}')
     names = list(dict.fromkeys(get_names(selection)))
     copy_to_clipboard('\n'.join(names))
-    message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
-    message('Done!')
+    _message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
+    _message('Done!')
 
 
-def copy_names_mediahub(selection):
-    """The main function for MediaHub selections."""
-    copy_names(selection, get_names_mediahub)
+def copy_names_media_hub(selection):
+    """The main function for Media Hub selections."""
+    _copy_names(selection, get_names_media_hub)
 
 
 def copy_names_media_panel(selection):
     """The main function for Media Panel selections."""
-    copy_names(selection, get_names_media_panel)
+    _copy_names(selection, get_names_media_panel)
 
 
 def copy_names_timeline(selection):
     """The main function for Timeline selections."""
-    copy_names(selection, get_names_timeline)
+    _copy_names(selection, get_names_timeline)
 
 
-def scope_selection(selection, objects):
-    """Test if the selection only contains the specified objects."""
-    return all(isinstance(item, objects) for item in selection)
+def scope_selection_media_hub(selection):
+    """Filter out only supported Media Hub exobjects."""
+    return all(isinstance(item, MEDIA_HUB_OBJECTS) for item in selection)
 
 
-def scope_mediahub_objects(selection):
-    """Filter out only supported MediaHub exobjects."""
-    return scope_selection(selection, MEDIAHUB_OBJECTS)
-
-
-def scope_media_panel_objects(selection):
+def scope_selection_media_panel(selection):
     """Filter out only supported Media Panel objects."""
-    return scope_selection(selection, MEDIA_PANEL_OBJECTS)
+    return all(isinstance(item, MEDIA_PANEL_OBJECTS) for item in selection)
 
 
-def scope_timeline_objects(selection):
+def scope_selection_timeline(selection):
     """Filter out only supported Timeline objects.
 
     PyTransitions are included to allow artists to range select segments using shift +
     click.  Shift + click selections will include PyTransitions.  This is more
     convenient than ctrl + click multiple selections to exclude PyTransitions.
     """
-    return scope_selection(selection, TIMELINE_OBJECTS)
+    return all(isinstance(item, TIMELINE_OBJECTS) for item in selection)
 
 
 def get_mediahub_files_custom_ui_actions():
-    """Python hook to add custom right click menu item to MediaHub."""
+    """Python hook to add custom right click menu item to Media Hub."""
     menu_name = 'Copy...'
     action = {
         'name': 'Name to Clipboard',
-        'isVisible': scope_mediahub_objects,
-        'execute': copy_names_mediahub,
+        'isVisible': scope_selection_media_hub,
+        'execute': copy_names_media_hub,
         'minimumVersion': '2025.0.0.0'
     }
     menu = {'name': menu_name, 'actions': [action]}
@@ -175,7 +168,7 @@ def get_media_panel_custom_ui_actions():
     menu_name = 'Copy...'
     action = {
         'name': 'Name to Clipboard',
-        'isVisible': scope_media_panel_objects,
+        'isVisible': scope_selection_media_panel,
         'execute': copy_names_media_panel,
         'minimumVersion': '2025.0.0.0'
     }
@@ -188,7 +181,7 @@ def get_timeline_custom_ui_actions():
     menu_name = 'Copy...'
     action = {
         'name': 'Name to Clipboard',
-        'isVisible': scope_timeline_objects,
+        'isVisible': scope_selection_timeline,
         'execute': copy_names_timeline,
         'minimumVersion': '2025.0.0.0'
     }
