@@ -112,9 +112,13 @@ def get_names_media_hub(selection: list[Any]) -> list[str]:
             `PyMediaHubFilesFolder` objects.
 
     Returns:
-        The last part of each item's path, in selection order.
+        The last part of each item's path, in selection order.  Empty names
+        are skipped.
     """
-    return [os.path.basename(os.path.normpath(item.path)) for item in selection]
+    return [
+        name for item in selection
+        if (name := os.path.basename(os.path.normpath(item.path)))
+    ]
 
 
 def get_names_media_panel(selection: list[Any]) -> list[str]:
@@ -124,9 +128,9 @@ def get_names_media_panel(selection: list[Any]) -> list[str]:
         selection: The selected Media Panel or Desktop objects.
 
     Returns:
-        The names, in selection order.
+        The names, in selection order.  Empty names are skipped.
     """
-    return [item.name.get_value() for item in selection]
+    return [name for item in selection if (name := item.name.get_value())]
 
 
 def get_names_timeline(selection: list[Any]) -> list[str]:
@@ -140,12 +144,13 @@ def get_names_timeline(selection: list[Any]) -> list[str]:
             objects.
 
     Returns:
-        The names, in selection order.
+        The names, in selection order.  Empty names, such as those of gaps, are
+        skipped.
     """
     return [
-        item.name.get_value()
-        for item in selection
+        name for item in selection
         if not isinstance(item, flame.PyTransition)
+        and (name := item.name.get_value())
     ]
 
 
@@ -163,7 +168,7 @@ def _copy_names(
     _message(TITLE_VERSION)
     _message(f'Script called from {__file__}')
     names = list(dict.fromkeys(get_names(selection)))
-    if any(names):
+    if names:
         copy_to_clipboard('\n'.join(names))
         _message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
     else:
