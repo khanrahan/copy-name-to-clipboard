@@ -154,6 +154,7 @@ def _copy_names(
     """Copy the names of the selection to the system clipboard.
 
     Each name is copied once, even if it is in the selection more than once.
+    If no names are found, the clipboard is left as it was.
 
     Args:
         selection: The selected objects.
@@ -162,8 +163,11 @@ def _copy_names(
     _message(TITLE_VERSION)
     _message(f'Script called from {__file__}')
     names = list(dict.fromkeys(get_names(selection)))
-    copy_to_clipboard('\n'.join(names))
-    _message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
+    if any(names):
+        copy_to_clipboard('\n'.join(names))
+        _message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
+    else:
+        _message('No names found.  Clipboard left as it was.')
     _message('Done!')
 
 
