@@ -18,7 +18,8 @@ Menus:
 
     Right-click selected items on the Desktop -> Copy... -> Name to Clipboard
     Right-click selected items in the Media Hub -> Copy... -> Name to Clipboard
-    Right-click selected items in the Media Panel -> Copy... -> Name to Clipboard
+    Right-click selected items in the Media Panel -> Copy... -> Name to
+    Clipboard
     Right-click selected items in the Timeline -> Copy... -> Name to Clipboard
 
 To Install:
@@ -31,7 +32,7 @@ To Install:
 
     For a specific user on Mac, copy this file to:
     /Users/<user_name>/Library/Preferences/Autodesk/flame/python/
-"""
+"""  # noqa: D205, D212, D415
 
 from __future__ import annotations
 
