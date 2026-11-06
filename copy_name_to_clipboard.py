@@ -43,6 +43,9 @@ VERSION_INFO = (3, 2, 0)
 VERSION = '.'.join(str(num) for num in VERSION_INFO)
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
+MENU_NAME = 'Copy...'
+ACTION_NAME = 'Name to Clipboard'
+
 MEDIA_HUB_OBJECTS = (
     flame.PyMediaHubFilesEntry,
     flame.PyMediaHubFilesFolder,
@@ -152,38 +155,35 @@ def scope_selection_timeline(selection):
 
 def get_mediahub_files_custom_ui_actions():
     """Python hook to add custom right click menu item to Media Hub."""
-    menu_name = 'Copy...'
     action = {
-        'name': 'Name to Clipboard',
+        'name': ACTION_NAME,
         'isVisible': scope_selection_media_hub,
         'execute': copy_names_media_hub,
         'minimumVersion': '2025.0.0.0'
     }
-    menu = {'name': menu_name, 'actions': [action]}
+    menu = {'name': MENU_NAME, 'actions': [action]}
     return [menu]
 
 
 def get_media_panel_custom_ui_actions():
     """Python hook to add custom right click menu item to Media Panel or Desktop."""
-    menu_name = 'Copy...'
     action = {
-        'name': 'Name to Clipboard',
+        'name': ACTION_NAME,
         'isVisible': scope_selection_media_panel,
         'execute': copy_names_media_panel,
         'minimumVersion': '2025.0.0.0'
     }
-    menu = {'name': menu_name, 'actions': [action]}
+    menu = {'name': MENU_NAME, 'actions': [action]}
     return [menu]
 
 
 def get_timeline_custom_ui_actions():
     """Python hook to add custom right click menu item to Timeline."""
-    menu_name = 'Copy...'
     action = {
-        'name': 'Name to Clipboard',
+        'name': ACTION_NAME,
         'isVisible': scope_selection_timeline,
         'execute': copy_names_timeline,
         'minimumVersion': '2025.0.0.0'
     }
-    menu = {'name': menu_name, 'actions': [action]}
+    menu = {'name': MENU_NAME, 'actions': [action]}
     return [menu]
