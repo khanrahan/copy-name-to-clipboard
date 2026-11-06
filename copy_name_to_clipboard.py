@@ -77,12 +77,6 @@ def copy_to_clipboard(text):
     qt_app_instance.clipboard().setText(text)
 
 
-def startup():
-    """Messages to print at start of script run."""
-    message(TITLE_VERSION)
-    message(f'Script called from {__file__}')
-
-
 def plural_s(item):
     """Examine an item's length and return an 's' if necessary.
 
@@ -94,53 +88,48 @@ def plural_s(item):
     return f'{"s"[:len(item) ^ 1]}'
 
 
+def get_names_mediahub(selection):
+    """Get the name of each selected MediaHub item."""
+    return [os.path.basename(os.path.normpath(item.path)) for item in selection]
+
+
+def get_names_media_panel(selection):
+    """Get the name of each selected Media Panel object."""
+    return [item.name.get_value() for item in selection]
+
+
+def get_names_timeline(selection):
+    """Get the name of each selected Timeline object, skipping PyTransitions."""
+    return [
+        item.name.get_value()
+        for item in selection
+        if not isinstance(item, flame.PyTransition)
+    ]
+
+
+def copy_names(selection, get_names):
+    """Copy the names of the selection to the clipboard, each name only once."""
+    message(TITLE_VERSION)
+    message(f'Script called from {__file__}')
+    names = list(dict.fromkeys(get_names(selection)))
+    copy_to_clipboard('\n'.join(names))
+    message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
+    message('Done!')
+
+
 def copy_names_mediahub(selection):
     """The main function for MediaHub selections."""
-    startup()
-
-    results = []
-
-    for item in selection:
-        name = os.path.basename(os.path.normpath(item.path))
-        if name not in results:
-            results.append(name)
-
-    copy_to_clipboard('\n'.join(results))
-    message(f'Sent {len(results)} name{plural_s(results)} to the clipboard.')
-    message('Done!')
+    copy_names(selection, get_names_mediahub)
 
 
 def copy_names_media_panel(selection):
     """The main function for Media Panel selections."""
-    startup()
-
-    results = []
-
-    for item in selection:
-        name = item.name.get_value()
-        if name not in results:
-            results.append(name)
-
-    copy_to_clipboard('\n'.join(results))
-    message(f'Sent {len(results)} name{plural_s(results)} to the clipboard.')
-    message('Done!')
+    copy_names(selection, get_names_media_panel)
 
 
 def copy_names_timeline(selection):
     """The main function for Timeline selections."""
-    startup()
-
-    results = []
-
-    for item in selection:
-        if not isinstance(item, flame.PyTransition):
-            name = item.name.get_value()
-            if name not in results:
-                results.append(name)
-
-    copy_to_clipboard('\n'.join(results))
-    message(f'Sent {len(results)} name{plural_s(results)} to the clipboard.')
-    message('Done!')
+    copy_names(selection, get_names_timeline)
 
 
 def scope_selection(selection, objects):
