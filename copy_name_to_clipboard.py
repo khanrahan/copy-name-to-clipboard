@@ -33,10 +33,16 @@ To Install:
     /Users/<user_name>/Library/Preferences/Autodesk/flame/python/
 """
 
+from __future__ import annotations
+
 import os
+from typing import TYPE_CHECKING, Any
 
 import flame
 from PySide6 import QtWidgets
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sized
 
 TITLE = 'Copy Name to Clipboard'
 VERSION_INFO = (3, 2, 0)
@@ -68,39 +74,73 @@ TIMELINE_OBJECTS = (
 )
 
 
-def _message(string):
+def _message(string: str) -> None:
     """Print message to shell window and append global MESSAGE_PREFIX."""
     print(' '.join([MESSAGE_PREFIX, string]))
 
 
-def copy_to_clipboard(text):
-    """Self explanitory.  Only takes a string."""
+def copy_to_clipboard(text: str) -> None:
+    """Put text on the system clipboard, replacing what was there.
+
+    Args:
+        text: The text to copy.
+    """
     QtWidgets.QApplication.clipboard().setText(text)
 
 
-def plural_s(item):
-    """Examine an item's length and return an 's' if necessary.
+def plural_s(item: Sized) -> str:
+    """Get an 's' if the item does not have exactly one element.
 
-    Used to add a trailing s to a name in an fstring if it should be plural.  Zero or
-    multiple will return a trailing s.
+    Used to add a trailing s to a name in an fstring if it should be plural.
+    Zero or multiple will return a trailing s.
 
-    https://stackoverflow.com/questions/21872366/plural-string-formatting
+    Args:
+        item: Anything with a length.
+
+    Returns:
+        An empty string if the length is 1, otherwise 's'.
     """
     return '' if len(item) == 1 else 's'
 
 
-def get_names_media_hub(selection):
-    """Get the name of each selected Media Hub item."""
+def get_names_media_hub(selection: list[Any]) -> list[str]:
+    """Get the name of each selected Media Hub item.
+
+    Args:
+        selection: The selected `PyMediaHubFilesEntry` and
+            `PyMediaHubFilesFolder` objects.
+
+    Returns:
+        The last part of each item's path, in selection order.
+    """
     return [os.path.basename(os.path.normpath(item.path)) for item in selection]
 
 
-def get_names_media_panel(selection):
-    """Get the name of each selected Media Panel object."""
+def get_names_media_panel(selection: list[Any]) -> list[str]:
+    """Get the name of each selected Media Panel object.
+
+    Args:
+        selection: The selected Media Panel or Desktop objects.
+
+    Returns:
+        The names, in selection order.
+    """
     return [item.name.get_value() for item in selection]
 
 
-def get_names_timeline(selection):
-    """Get the name of each selected Timeline object, skipping PyTransitions."""
+def get_names_timeline(selection: list[Any]) -> list[str]:
+    """Get the name of each selected Timeline object.
+
+    Skip PyTransitions that might be included in the selection due to a range
+    of segments selection performed using shift + click.
+
+    Args:
+        selection: The selected `PyClip`, `PySegment` and `PyTransition`
+            objects.
+
+    Returns:
+        The names, in selection order.
+    """
     return [
         item.name.get_value()
         for item in selection
@@ -108,8 +148,16 @@ def get_names_timeline(selection):
     ]
 
 
-def _copy_names(selection, get_names):
-    """Copy the names of the selection to the clipboard, each name only once."""
+def _copy_names(
+        selection: list[Any], get_names: Callable[[list[Any]], list[str]]) -> None:
+    """Copy the names of the selection to the system clipboard.
+
+    Each name is copied once, even if it is in the selection more than once.
+
+    Args:
+        selection: The selected objects.
+        get_names: Takes the selection and returns the names to copy.
+    """
     _message(TITLE_VERSION)
     _message(f'Script called from {__file__}')
     names = list(dict.fromkeys(get_names(selection)))
@@ -118,43 +166,44 @@ def _copy_names(selection, get_names):
     _message('Done!')
 
 
-def copy_names_media_hub(selection):
-    """The main function for Media Hub selections."""
+def copy_names_media_hub(selection: list[Any]) -> None:
+    """Copy the names of the selected Media Hub items to the clipboard."""
     _copy_names(selection, get_names_media_hub)
 
 
-def copy_names_media_panel(selection):
-    """The main function for Media Panel selections."""
+def copy_names_media_panel(selection: list[Any]) -> None:
+    """Copy the names of the selected Media Panel objects to the clipboard."""
     _copy_names(selection, get_names_media_panel)
 
 
-def copy_names_timeline(selection):
-    """The main function for Timeline selections."""
+def copy_names_timeline(selection: list[Any]) -> None:
+    """Copy the names of the selected Timeline objects to the clipboard."""
     _copy_names(selection, get_names_timeline)
 
 
-def scope_selection_media_hub(selection):
-    """Filter out only supported Media Hub exobjects."""
+def scope_selection_media_hub(selection: list[Any]) -> bool:
+    """Determine if the selection only contains supported Media Hub objects."""
     return all(isinstance(item, MEDIA_HUB_OBJECTS) for item in selection)
 
 
-def scope_selection_media_panel(selection):
-    """Filter out only supported Media Panel objects."""
+def scope_selection_media_panel(selection: list[Any]) -> bool:
+    """Determine if the selection only has supported Media Panel objects."""
     return all(isinstance(item, MEDIA_PANEL_OBJECTS) for item in selection)
 
 
-def scope_selection_timeline(selection):
-    """Filter out only supported Timeline objects.
+def scope_selection_timeline(selection: list[Any]) -> bool:
+    """Determine if the selection only contains supported Timeline objects.
 
-    PyTransitions are included to allow artists to range select segments using shift +
-    click.  Shift + click selections will include PyTransitions.  This is more
-    convenient than ctrl + click multiple selections to exclude PyTransitions.
+    PyTransitions are included to allow artists to range select segments using
+    shift + click.  Shift + click selections will include PyTransitions.  This
+    is more convenient than ctrl + click multiple selections to exclude
+    PyTransitions.
     """
     return all(isinstance(item, TIMELINE_OBJECTS) for item in selection)
 
 
-def get_mediahub_files_custom_ui_actions():
-    """Python hook to add custom right click menu item to Media Hub."""
+def get_mediahub_files_custom_ui_actions() -> list[dict[str, Any]]:
+    """Add right click menu item to the Media Hub."""
     action = {
         'name': ACTION_NAME,
         'isVisible': scope_selection_media_hub,
@@ -165,8 +214,8 @@ def get_mediahub_files_custom_ui_actions():
     return [menu]
 
 
-def get_media_panel_custom_ui_actions():
-    """Python hook to add custom right click menu item to Media Panel or Desktop."""
+def get_media_panel_custom_ui_actions() -> list[dict[str, Any]]:
+    """Add right click menu item to the Media Panel or Desktop."""
     action = {
         'name': ACTION_NAME,
         'isVisible': scope_selection_media_panel,
@@ -177,8 +226,8 @@ def get_media_panel_custom_ui_actions():
     return [menu]
 
 
-def get_timeline_custom_ui_actions():
-    """Python hook to add custom right click menu item to Timeline."""
+def get_timeline_custom_ui_actions() -> list[dict[str, Any]]:
+    """Add right click menu item to the Timeline."""
     action = {
         'name': ACTION_NAME,
         'isVisible': scope_selection_timeline,
