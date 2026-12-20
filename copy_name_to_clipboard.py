@@ -192,8 +192,13 @@ def copy_names_timeline(selection: list[Any]) -> None:
 
 
 def scope_selection_media_hub(selection: list[Any]) -> bool:
-    """Determine if the selection only contains supported Media Hub objects."""
-    return all(isinstance(item, MEDIA_HUB_OBJECTS) for item in selection)
+    """Determine if the selection only contains supported Media Hub objects.
+
+    Right-clicking empty space in the Media Hub passes an empty selection, so
+    check there is something selected first.
+    """
+    return bool(selection) and all(
+        isinstance(item, MEDIA_HUB_OBJECTS) for item in selection)
 
 
 def scope_selection_media_panel(selection: list[Any]) -> bool:
