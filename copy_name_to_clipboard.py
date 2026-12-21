@@ -2,13 +2,13 @@
 Script Name: Copy Name to Clipboard
 Written by: Kieran Hanrahan
 
-Script Version: 3.2.1
+Script Version: 3.3.0
 Flame Version: 2025
 
 URL: http://www.github.com/khanrahan/copy-name-to-clipboard
 
 Creation Date: 10.12.23
-Update Date: 12.19.26
+Update Date: 12.21.26
 
 Description:
 
@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sized
 
 TITLE = 'Copy Name to Clipboard'
-VERSION_INFO = (3, 2, 1)
+VERSION_INFO = (3, 3, 0)
 VERSION = '.'.join(str(num) for num in VERSION_INFO)
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
