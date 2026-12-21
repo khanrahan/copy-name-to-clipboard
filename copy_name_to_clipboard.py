@@ -2,13 +2,13 @@
 Script Name: Copy Name to Clipboard
 Written by: Kieran Hanrahan
 
-Script Version: 3.2.1
+Script Version: 3.3.0
 Flame Version: 2025
 
 URL: http://www.github.com/khanrahan/copy-name-to-clipboard
 
 Creation Date: 10.12.23
-Update Date: 12.19.26
+Update Date: 12.21.26
 
 Description:
 
@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sized
 
 TITLE = 'Copy Name to Clipboard'
-VERSION_INFO = (3, 2, 1)
+VERSION_INFO = (3, 3, 0)
 VERSION = '.'.join(str(num) for num in VERSION_INFO)
 TITLE_VERSION = f'{TITLE} v{VERSION}'
 MESSAGE_PREFIX = '[PYTHON]'
@@ -78,6 +78,17 @@ TIMELINE_OBJECTS = (
 def _message(string: str) -> None:
     """Print message to shell window and append global MESSAGE_PREFIX."""
     print(' '.join([MESSAGE_PREFIX, string]))
+
+
+def _warning(string: str) -> None:
+    """Print a message to the shell window and show it in a warning dialog.
+
+    Args:
+        string: The message to print and show.
+    """
+    _message(string)
+    flame.messages.show_in_dialog(
+        title=TITLE, message=string, type='warning', buttons=['Ok'])
 
 
 def copy_to_clipboard(text: str) -> None:
@@ -159,7 +170,8 @@ def _copy_names(
     """Copy the names of the selection to the system clipboard.
 
     Each name is copied once, even if it is in the selection more than once.
-    If no names are found, the clipboard is left as it was.
+    If no names are found, the clipboard is left as it was and a
+    warning is shown.
 
     Args:
         selection: The selected objects.
@@ -172,7 +184,7 @@ def _copy_names(
         copy_to_clipboard('\n'.join(names))
         _message(f'Sent {len(names)} name{plural_s(names)} to the clipboard.')
     else:
-        _message('No names found.  Clipboard left as it was.')
+        _warning('No names found.  Clipboard left as it was.')
     _message('Done!')
 
 
